@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>市场营销题库考试系统</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{max-width:1000px;margin:30px auto;padding:0 20px}
+.question{margin:20px 0;padding:15px;border-radius:10px;background:#f8f9fa}
+.question-wrong{background:#fff1f0;border:1px solid #ff4d4f}
+.question-correct{background:#f0fff4;border:1px solid #42b983}
+.answer{margin-top:8px;color:#1890ff;font-weight:bold}
+button{padding:10px 20px;background:#42b983;color:white;border:none;border-radius:8px;cursor:pointer;margin:10px 0}
+.score{font-size:20px;font-weight:bold;color:#2c7;margin:20px 0}
+h1{text-align:center;color:#333}
+</style>
+</head>
+<body>
+<h1>市场营销题库考试系统（20题）</h1>
+<button onclick="submitExam()">交卷 打分 + 查看错题</button>
+<div id="exam"></div>
+<div class="score" id="scoreResult"></div>
+
+<script>
+// ======================
+// 20道市场营销选择题题库
+// ======================
+const questions = [
+  {
+    q: "SWOT分析中的'S'代表什麼？",
+    options: ["A. 機會", "B. 威脅", "C. 弱點", "D. 優勢"],
+    correct: "D"
+  },
+  {
+    q: "如果一家公司的客戶服務評價極高，這屬於SWOT分析中的哪一部分？",
+    options: ["A. 弱點", "B. 優勢", "C. 機會", "D. 威脅"],
+    correct: "B"
+  },
+  {
+    q: "在SWOT分析中，公司的技術變革速度加快可能會被外界視為什麼？",
+    options: ["A. 威脅", "B. 優勢", "C. 機會", "D. 弱點"],
+    correct: "A"
+  },
+  {
+    q: "一家公司對新市場的開拓持續遇到資金不足的問題，這在SWOT分析中屬於哪一類？",
+    options: ["A. 優勢", "B. 機會", "C. 弱點", "D. 威脅"],
+    correct: "C"
+  },
+  {
+    q: "公司在制定未來策略時，如何有效利用SWOT分析？",
+    options: ["A. 將分析結果與企業目標結合", "B. 僅分析優勢和機會", "C. 僅關注避免威脅", "D. 忽略外部威脅和內部弱點"],
+    correct: "A"
+  },
+  {
+    q: "PESTEL分析中的'P'代表什麼？",
+    options: ["A. 人口統計學", "B. 政治", "C. 效能", "D. 產品"],
+    correct: "B"
+  },
+  {
+    q: "哪一項不是PESTEL分析中經濟因素的一部分？",
+    options: ["A. 通貨膨脹率", "B. GDP增長率", "C. 顧客忠誠度", "D. 利率"],
+    correct: "C"
+  },
+  {
+    q: "哪一項不屬於PESTEL分析中的技術因素？",
+    options: ["A. 新技術的開發", "B. 環境保護法規", "C. 在線銷售技術", "D. 自動化程度"],
+    correct: "B"
+  },
+  {
+    q: "法律因素在PESTEL分析中通常包括哪些方面？",
+    options: ["A. 勞動法和消費者保護法", "B. 宗教文化", "C. 社會秩序維護法", "D. 科技發展速度"],
+    correct: "A"
+  },
+  {
+    q: "在1980年代，「競爭優勢三部曲」其中的五力分析最常被人拿出引用，請問是由誰提出？",
+    options: ["A. 詹姆·波特", "B. 哈利·波特", "C. 賽佛勒斯·波特", "D. 麥可·波特"],
+    correct: "D"
+  },
+  {
+    q: "在五力分析中，哪一項描述了新競爭者進入市場的難易程度？",
+    options: ["A. 供應商的議價能力", "B. 購買者的議價能力", "C. 替代品的威脅", "D. 潛在進入者的威脅"],
+    correct: "D"
+  },
+  {
+    q: "在五力分析中，哪一項力量分析了供應商對行業的影響力？",
+    options: ["A. 購買者的議價能力", "B. 競爭對手之間的競爭", "C. 供應商的議價能力", "D. 替代品的威脅"],
+    correct: "C"
+  },
+  {
+    q: "五力分析中，購買者的議價能力高時，通常會出現什麼情況？",
+    options: ["A. 購買者對價格較不敏感", "B. 行業利潤潛力降低", "C. 購買者對品質要求降低", "D. 供應商增加產品價格"],
+    correct: "B"
+  },
+  {
+    q: "哪一項是進行市場區隔時考慮的因素？",
+    options: ["A. 顧客需求", "B. 政府法規", "C. 產品成本", "D. 投資回報率"],
+    correct: "A"
+  },
+  {
+    q: "在選擇目標市場的過程中，企業應該如何決定其主要焦點？",
+    options: ["A. 依照最高利潤率", "B. 市場大小", "C. 競爭對手的數量", "D. 顧客的購買力"],
+    correct: "D"
+  },
+  {
+    q: "若一家新開的咖啡廳想要吸引年輕族群來消費，以下哪種分類最適合用於市場區隔？",
+    options: ["A. 地理位置", "B. 咖啡種類", "C. 年齡與職業", "D. 店面裝潢風格"],
+    correct: "C"
+  },
+  {
+    q: "當超市為了吸引家庭購買者專門設計了一條「家庭必需品」的購物通道，這是一種什麼策略？",
+    options: ["A. 定位策略", "B. 市場滲透", "C. 產品多樣化", "D. 客戶關係管理"],
+    correct: "A"
+  },
+  {
+    q: "IPA分析的主要目的是什麼？",
+    options: ["A. 確定產品的價格策略", "B. 分析市場競爭結構", "C. 優化服務或產品特性的資源分配", "D. 評估員工績效"],
+    correct: "C"
+  },
+  {
+    q: "什麼情況下在IPA分析中的一項特性會被定位在「過度供給」象限？",
+    options: ["A. 重要性和表現都低", "B. 重要性高且表現低", "C. 重要性高且表現高", "D. 重要性低且表現高"],
+    correct: "D"
+  },
+  {
+    q: "在IPA分析中，如果一項服務的表現低但重要性高，應該如何處理？",
+    options: ["A. 維持現狀，不進行改變", "B. 增加資源投入以提升表現", "C. 考慮重新分配資源", "D. 完全停止該服務"],
+    correct: "B"
+  }
+];
+
+// 渲染20道题目
+function renderExam() {
+  let html = '';
+  questions.forEach((item, index) => {
+    html += `<div class="question" id="q${index}">`;
+    html += `<p>${index+1}. ${item.q}</p>`;
+    item.options.forEach(opt => {
+      html += `<label style="display:block;margin:5px 0">
+                <input type="radio" name="q${index}" value="${opt.charAt(0)}"> ${opt}
+              </label>`;
+    });
+    html += `<div class="answer" id="ans${index}" style="display:none"></div>`;
+    html += `</div>`;
+  });
+  document.getElementById('exam').innerHTML = html;
+}
+
+// 交卷自动判分
+function submitExam() {
+  let correct = 0;
+  let total = questions.length;
+
+  questions.forEach((item, index) => {
+    const opts = document.getElementsByName(`q${index}`);
+    let userAns = '';
+    for(let o of opts){
+      if(o.checked) userAns = o.value;
+    }
+
+    const qDiv = document.getElementById(`q${index}`);
+    const ansDiv = document.getElementById(`ans${index}`);
+    qDiv.classList.remove('question-correct','question-wrong');
+
+    // 判分逻辑
+    if(userAns === item.correct){
+      correct++;
+      qDiv.classList.add('question-correct'); // 做对的题标绿色
+    }else{
+      qDiv.classList.add('question-wrong');   // 做错的题标红色
+      ansDiv.innerText = `正确答案：${item.correct}`;
+      ansDiv.style.display = 'block';         // 显示正确答案
+    }
+  });
+
+  // 显示总分和对错题数
+  document.getElementById('scoreResult').innerText =
+    `总分：${correct}/${total}，正确 ${correct} 题，错误 ${total-correct} 题`;
+}
+
+// 页面加载时自动渲染题目
+renderExam();
+</script>
+</body>
+</html>
